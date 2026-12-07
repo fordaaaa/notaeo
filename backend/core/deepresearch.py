@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from core import research
 from core.models import OutlineField, OutlineItem, Source
+from core.prompting import PromptBoundary
 
 DEFAULT_FIELDS = [
     "Overview",
@@ -25,14 +26,16 @@ def draft_heuristic(topic: str) -> tuple[list[str], list[str]]:
 
 
 def build_draft_prompt(topic: str) -> str:
+    boundary = PromptBoundary()
     return (
+        boundary.instruction + "\n\n"
         "You plan deep research. Given the TOPIC, output two sections with these "
         "exact headers:\nITEMS:\nFIELDS:\nUnder ITEMS list 8 to 12 concrete things "
         "to investigate (names, products, papers, events — one per line, each under "
         "60 characters). Under FIELDS list 4 to 6 aspects to record for every item "
         "(e.g. release date, pricing). No numbering, no quotes, no explanation, "
         "no extra sections.\n\n"
-        f"TOPIC: {topic}"
+        "TOPIC:\n" + boundary.wrap("TOPIC", topic)
     )
 
 
@@ -103,13 +106,16 @@ def build_report_digest(
 
 
 def build_report_prompt(topic: str, items: list[OutlineItem], excerpts: list[str]) -> str:
+    boundary = PromptBoundary()
     item_list = "\n".join(f"- {item.label}" for item in items)
     return (
+        boundary.instruction + "\n\n"
         "Write a markdown research report on the TOPIC covering each outline item "
         "with its own section. Sections: a short summary, one section per item "
         "(bulleted findings), open questions or disagreements. Use only the numbered "
         "excerpts below and cite every claim with a marker like [1] matching the "
         "excerpt number. If the excerpts do not cover something, say so.\n\n"
-        f"TOPIC: {topic}\n\nOUTLINE ITEMS:\n{item_list}\n\n"
-        "EXCERPTS:\n" + "\n\n".join(excerpts)
+        "TOPIC:\n" + boundary.wrap("TOPIC", topic) + "\n\n"
+        "OUTLINE ITEMS:\n" + boundary.wrap("OUTLINE", item_list) + "\n\n"
+        "EXCERPTS:\n" + boundary.wrap("SOURCE", "\n\n".join(excerpts))
     )

@@ -4,6 +4,7 @@ import hashlib
 
 from core import chunker, fetcher, keypassages, parsers
 from core.models import ImportantPassage, Page, Source, utcnow
+from core.prompting import sanitize_title
 from core.store import Store, new_id
 
 
@@ -105,7 +106,7 @@ def _persist(
         id=new_id(),
         notebook_id=notebook_id,
         kind=kind,  # type: ignore[arg-type]
-        title=title,
+        title=sanitize_title(title) or "Untitled",
         meta=meta,
         created_at=utcnow(),
         pages=pages,

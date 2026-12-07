@@ -15,6 +15,10 @@ USER_AGENT = "research/0.1 (local research app)"
 TIMEOUT = 20.0
 MAX_HTML_BYTES = 2 * 1024 * 1024
 MAX_REDIRECTS = 3
+# Tailscale assigns node addresses from the CGNAT range. Python reports these as
+# neither private nor loopback, so an explicit check is required before a
+# homelab deployment exposes URL ingest.
+TAILNET_NETWORK = ipaddress.ip_network("100.64.0.0/10")
 
 
 class FetchError(Exception):
@@ -51,7 +55,17 @@ def _validate_url(url: str) -> None:
             ip = ipaddress.ip_address(address)
         except ValueError as exc:
             raise FetchError("url resolved to an invalid address") from exc
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+        candidate = ip.ipv4_mapped if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped else ip
+        if (
+            not candidate.is_global
+            or candidate in TAILNET_NETWORK
+            or candidate.is_private
+            or candidate.is_loopback
+            or candidate.is_link_local
+            or candidate.is_multicast
+            or candidate.is_reserved
+            or candidate.is_unspecified
+        ):
             raise FetchError("url resolves to a disallowed address")
 
 

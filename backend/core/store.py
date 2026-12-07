@@ -3,7 +3,7 @@
 Single-user JSON files are gone (see scripts/migrate_json_to_sqlite.py for the
 one-shot import). Every row belongs to a user; routes enforce ownership before
 touching notebook-scoped data. Swapping this class's internals must not change
-its interface (see AGENTS.md).
+its interface.
 """
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ import hmac
 import json
 import os
 import secrets
+import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -335,6 +337,7 @@ class Store:
         else:
             self.root = Path(__file__).resolve().parents[1] / "data"
         self.root.mkdir(parents=True, exist_ok=True)
+        self._make_private(self.root, 0o700)
         self.db_path = self.root / "app.db"
         with self._connect() as con:
             con.executescript(_SCHEMA)
@@ -369,10 +372,32 @@ class Store:
                 )
             except Exception:
                 pass
+        # SQLite creates the database (and WAL/SHM) with the process umask, so
+        # tighten them after the schema exists. Provider tokens and notebook
+        # contents live here; another local account must not read them.
+        self._make_private(self.db_path, 0o600)
+        for suffix in ("-wal", "-shm"):
+            self._make_private(self.db_path.with_name(self.db_path.name + suffix), 0o600)
+
+    @staticmethod
+    def _make_private(path: Path, mode: int) -> None:
+        try:
+            if path.exists():
+                path.chmod(mode)
+        except OSError:
+            pass
+
+    def ping(self) -> bool:
+        """Check that the existing SQLite database can serve a query."""
+        try:
+            uri = self.db_path.absolute().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True, timeout=2)) as con:
+                con.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+        except sqlite3.Error:
+            return False
+        return True
 
     def _connect(self):
-        import sqlite3
-
         con = sqlite3.connect(str(self.db_path), timeout=30)
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA journal_mode=WAL")

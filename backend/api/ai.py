@@ -3,11 +3,12 @@ from __future__ import annotations
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 
-from api.deps import get_ai_service, get_current_user, get_store, notebook_or_404, safe_id
+from api.deps import ai_http_error, get_ai_service, get_current_user, get_store, notebook_or_404, safe_id
 from core.api import AIError
 from core import skills
 from core.context import build_context, build_note_excerpts
 from core.models import ChatMessage, ChatRequest, ChatResponse, ChatSession, ChatSessionCreate, User, utcnow
+from core.prompting import PromptBoundary
 from core.store import new_id
 
 MAX_SESSION_HISTORY_CHARS = 4_000
@@ -111,11 +112,15 @@ def register(app: FastAPI) -> None:
             history_text = history_text[-MAX_SESSION_HISTORY_CHARS:]
         notes_text = "\n\n".join(note_excerpts)
         sources_text = "\n\n".join(excerpts) if excerpts else "(No source excerpts; use the notebook notes below.)"
+        boundary = PromptBoundary()
         prompt = (
+            boundary.instruction + "\n\n"
             "Answer only from the notebook excerpts below. If the answer is not present, say so. "
             "Use citation markers like [1] for numbered source excerpts; identify notebook notes by title.\n\n"
-            "SOURCES:\n" + sources_text + "\n\n"
-            f"RECENT CHAT:\n{history_text}\n\nNOTE EXCERPTS:\n{notes_text}\n\nQUESTION: {body.message}"
+            "SOURCES:\n" + boundary.wrap("SOURCE", sources_text) + "\n\n"
+            "RECENT CHAT:\n" + boundary.wrap("CHAT", history_text) + "\n\n"
+            "NOTE EXCERPTS:\n" + boundary.wrap("NOTE", notes_text) + "\n\n"
+            "QUESTION:\n" + boundary.wrap("QUESTION", body.message)
         )
         matched = skills.match_skills(store.list_skills(user.id), body.message)
         if matched:
@@ -123,7 +128,7 @@ def register(app: FastAPI) -> None:
         try:
             answer, used_model = service.generate(user.id, prompt)
         except AIError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            raise ai_http_error(exc) from exc
         return store.append_chat_exchange(session, body.message, answer, citations, used_model)
 
     @app.post("/api/notebooks/{notebook_id}/chat", response_model=ChatResponse)
@@ -138,19 +143,22 @@ def register(app: FastAPI) -> None:
         excerpts, citations = build_context(store, notebook_id, query=body.message)
         if not excerpts:
             raise HTTPException(status_code=400, detail="add a source before asking AI")
+        boundary = PromptBoundary()
         prompt = (
+            boundary.instruction + "\n\n"
             "Answer only from the notebook excerpts below. If the answer is not present, say so. "
             "Use citation markers like [1] that match the supplied excerpt numbers.\n\n"
-            f"QUESTION: {body.message}\n\nSOURCES:\n" + "\n\n".join(excerpts)
+            "QUESTION:\n" + boundary.wrap("QUESTION", body.message) + "\n\n"
+            "SOURCES:\n" + boundary.wrap("SOURCE", "\n\n".join(excerpts))
         )
         matched = skills.match_skills(store.list_skills(user.id), body.message)
         if matched:
             prompt += "\n\n" + skills.skills_section(matched)
         notes = store.get_memory(notebook_id)
         if notes.strip():
-            prompt += "\n\n" + skills.memory_section(notes.strip())
+            prompt += "\n\n" + boundary.wrap("NOTE", skills.memory_section(notes.strip()))
         try:
             answer, used_model = service.generate(user.id, prompt)
         except AIError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            raise ai_http_error(exc) from exc
         return ChatResponse(answer=answer, citations=citations, model=used_model)

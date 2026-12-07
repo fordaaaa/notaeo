@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from api.deps import get_ai_service, get_current_user
+from api.deps import ai_http_error, get_ai_service, get_current_user
 from core import humanize
 from core.api import AIError
 from core.models import (
@@ -67,5 +67,5 @@ def register(app: FastAPI) -> None:
                 humanize.build_rewrite_prompt(body.text, body.voice_sample),
             )
         except AIError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            raise ai_http_error(exc) from exc
         return HumanizeRewriteResponse(text=answer, model=used_model)

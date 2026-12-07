@@ -7,6 +7,7 @@ from collections import Counter
 from typing import TYPE_CHECKING
 
 from core.models import Citation
+from core.prompting import sanitize_title
 from core.search import PHRASE_BONUS, stemmed_words
 from core.related import TypoResolver, query_groups
 
@@ -47,6 +48,7 @@ def _sequential(
     for summary in store.list_sources(notebook_id):
         if source_ids is not None and summary.id not in source_ids:
             continue
+        title = sanitize_title(summary.title)
         offset = 0
         while True:
             page = store.get_source_chunks_page(
@@ -58,12 +60,13 @@ def _sequential(
             if not chunks:
                 break
             for chunk in chunks:
-                addition = len(chunk.text)
+                number = len(citations) + 1
+                excerpt = f"[{number}] {title}, pages {', '.join(map(str, chunk.pages))}:\n{chunk.text}"
+                addition = len(excerpt)
                 if excerpts and size + addition > MAX_CONTEXT:
                     return excerpts, citations
-                number = len(citations) + 1
-                excerpts.append(f"[{number}] {summary.title}, pages {', '.join(map(str, chunk.pages))}:\n{chunk.text}")
-                citations.append(Citation(source_id=summary.id, source_title=summary.title, pages=chunk.pages))
+                excerpts.append(excerpt)
+                citations.append(Citation(source_id=summary.id, source_title=title, pages=chunk.pages))
                 size += addition
             offset += len(chunks)
     return excerpts, citations
@@ -232,12 +235,13 @@ def _ranked(
     size = 0
     for _, _, _, source_id, title, pages, text, _, _ in ordered:
         number = len(citations) + 1
-        excerpt = f"[{number}] {title}, pages {', '.join(map(str, pages))}:\n{text}"
+        safe_title = sanitize_title(title)
+        excerpt = f"[{number}] {safe_title}, pages {', '.join(map(str, pages))}:\n{text}"
         addition = len(excerpt)
         if excerpts and size + addition > MAX_CONTEXT:
             break
         excerpts.append(excerpt)
-        citations.append(Citation(source_id=source_id, source_title=title, pages=list(pages)))
+        citations.append(Citation(source_id=source_id, source_title=safe_title, pages=list(pages)))
         size += addition
     if not excerpts:
         return None
@@ -252,7 +256,7 @@ def build_note_excerpts(store: Store, notebook_id: str, max_chars: int = 3_000) 
         note = store.get_note(notebook_id, summary.id)
         if not note:
             continue
-        text = f"# {note.title}\n{note.body}".strip()
+        text = f"# {sanitize_title(note.title)}\n{note.body}".strip()
         if not text:
             continue
         remaining = max_chars - size

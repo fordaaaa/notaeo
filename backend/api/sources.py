@@ -15,6 +15,7 @@ from core import ingest, parsers
 from core.fetcher import FetchError
 from core.ingest import IngestError
 from core.models import PasteCreate, Source, SourceUpdate, UrlCreate, User
+from core.prompting import sanitize_title
 
 MAX_FILES = 20
 MAX_TOTAL_MULTIPLE = 4  # combined upload cap, as a multiple of the per-file cap
@@ -139,7 +140,10 @@ def register(app: FastAPI) -> None:
         if not src:
             raise HTTPException(status_code=404, detail="source not found")
         updated = store.update_source(
-            src.notebook_id, source_id, title=body.title, tags=body.tags
+            src.notebook_id,
+            source_id,
+            title=sanitize_title(body.title) if body.title is not None else None,
+            tags=body.tags,
         )
         if updated is None:
             raise HTTPException(status_code=404, detail="source not found")

@@ -97,7 +97,7 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def desktop_session(request: Request, call_next):
         if desktop_token:
-            if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+            if request.url.path.startswith("/api/") and request.url.path not in ("/api/health", "/api/ready"):
                 credential = request.headers.get(DESKTOP_TOKEN_HEADER)
                 if not _token_matches(credential, desktop_token):
                     return JSONResponse(status_code=403, content={"detail": "desktop session required"}, headers=SECURITY_HEADERS)
@@ -114,6 +114,13 @@ def create_app() -> FastAPI:
     @app.get("/api/health")
     def health():
         return {"ok": True}
+
+    @app.get("/api/ready")
+    def ready():
+        """Readiness: 200 only when the database answers; no user data."""
+        if not app.state.store.ping():
+            return JSONResponse(status_code=503, content={"ready": False})
+        return {"ready": True}
 
     @app.get("/api/runtime")
     def runtime():

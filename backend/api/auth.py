@@ -7,6 +7,7 @@ returns a random bearer token; only its SHA-256 lives in the database, valid
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
 import math
 import os
@@ -332,12 +333,25 @@ def _verify_google_token(id_token: str) -> tuple[str, str]:
     return verify_google_id_token(id_token, cid)
 
 
+def _require_invite(supplied_invite: str) -> None:
+    required_invite = os.environ.get("RESEARCH_INVITE_CODE", "").strip()
+    if required_invite and not hmac.compare_digest(
+        supplied_invite.strip().encode("utf-8"), required_invite.encode("utf-8")
+    ):
+        raise HTTPException(status_code=403, detail="invite code required")
+
+
+def _throttle_registration(request: Request) -> None:
+    ip = _client_ip(request)
+    _check_register_rate_limit(ip)
+    _record_register_attempt(ip)
+
+
 def register(app: FastAPI) -> None:
     @app.post("/api/auth/register", status_code=201)
     def register_user(body: RegisterRequest, request: Request):
-        ip = _client_ip(request)
-        _check_register_rate_limit(ip)
-        _record_register_attempt(ip)
+        _throttle_registration(request)
+        _require_invite(body.invite_code or request.headers.get("x-invite-code", ""))
         email = body.email.strip().lower()
         if not _EMAIL.match(email):
             raise HTTPException(status_code=400, detail="enter a valid email address")
@@ -419,7 +433,7 @@ def register(app: FastAPI) -> None:
         return {"enabled": bool(cid), "client_id": cid}
 
     @app.post("/api/auth/google", response_model=AuthResponse)
-    def google_login(body: GoogleLoginRequest):
+    def google_login(body: GoogleLoginRequest, request: Request):
         if not client_id():
             raise HTTPException(status_code=503, detail="Google login is not configured")
         try:
@@ -431,6 +445,8 @@ def register(app: FastAPI) -> None:
         store = get_store(app)
         user = store.get_user_by_google_sub(google_sub)
         if user is None:
+            _throttle_registration(request)
+            _require_invite(request.headers.get("x-invite-code", ""))
             # Email equality does not prove control of an existing account.
             # Automatic linking lets an unverified password account created
             # first retain access to a later Google user's data.

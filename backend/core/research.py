@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
 
 from core.models import Source, WebSearchResult
+from core.prompting import PromptBoundary, sanitize_title
 
 MAX_PLAN_QUERIES = 5
 MAX_CANDIDATES = 15
@@ -49,13 +50,15 @@ def plan_queries(topic: str, year: int | None = None) -> list[str]:
 
 
 def build_planner_prompt(topic: str) -> str:
+    boundary = PromptBoundary()
     return (
+        boundary.instruction + "\n\n"
         "You plan web research. Break the topic into 4 to 6 search queries that together "
         "cover: an overview or definition, concrete examples, criticism or limitations, "
         "and recent developments. Rules: each query is a short self-contained search phrase "
         "under 60 characters, repeats the topic's key words, no quotes, no numbering, "
         "no explanation. Output ONLY the queries, one per line.\n\n"
-        f"TOPIC: {topic}"
+        "TOPIC:\n" + boundary.wrap("TOPIC", topic)
     )
 
 
@@ -175,7 +178,7 @@ def build_digest(topic: str, queries: list[str], sources: list[Source], excerpt_
     lines.append("Sources")
     for number, source in enumerate(sources, start=1):
         url = source.meta.get("url")
-        lines.append(f"{number}. {source.title}")
+        lines.append(f"{number}. {sanitize_title(source.title)}")
         if url:
             lines.append(f"   {url}")
         text = " ".join((source.chunks[0].text if source.chunks else "").split())
@@ -188,11 +191,13 @@ def build_digest(topic: str, queries: list[str], sources: list[Source], excerpt_
 
 
 def build_synthesis_prompt(topic: str, excerpts: list[str]) -> str:
+    boundary = PromptBoundary()
     return (
+        boundary.instruction + "\n\n"
         "Write a structured research overview of the TOPIC using only the numbered "
         "excerpts below. Sections: a short summary, key findings (bulleted), open "
         "questions or disagreements. Cite every claim with a marker like [1] matching "
         "the excerpt number. If the excerpts do not cover something, say so.\n\n"
-        f"TOPIC: {topic}\n\n"
-        "EXCERPTS:\n" + "\n\n".join(excerpts)
+        "TOPIC:\n" + boundary.wrap("TOPIC", topic) + "\n\n"
+        "EXCERPTS:\n" + boundary.wrap("SOURCE", "\n\n".join(excerpts))
     )

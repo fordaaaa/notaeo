@@ -9,7 +9,7 @@ import re
 
 from fastapi import FastAPI, HTTPException, Path, Request
 
-from core.api import AIService
+from core.api import AIService, AIError, AIRateLimited
 from core.models import User
 from core.store import Store
 
@@ -70,6 +70,17 @@ def notebook_or_404(store: Store, user_id: str, notebook_id: str):
     if not nb:
         raise HTTPException(status_code=404, detail="notebook not found")
     return nb
+
+
+def ai_http_error(exc: AIError) -> HTTPException:
+    """Map AI failures to client status codes without leaking upstream detail."""
+    if isinstance(exc, AIRateLimited):
+        return HTTPException(
+            status_code=429,
+            detail=str(exc),
+            headers={"Retry-After": str(exc.retry_after)},
+        )
+    return HTTPException(status_code=502, detail=str(exc))
 
 
 def get_current_user(request: Request) -> User:

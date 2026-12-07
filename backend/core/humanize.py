@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from core.prompting import PromptBoundary
+
 
 @dataclass(frozen=True)
 class Pattern:
@@ -272,12 +274,15 @@ def _rhythm_findings(text: str) -> list[dict]:
 
 
 def build_rewrite_prompt(text: str, voice_sample: str | None = None) -> str:
+    boundary = PromptBoundary()
     voice = (
-        f"\n\nVOICE SAMPLE (match its rhythm, word choice, and punctuation):\n{voice_sample}"
+        "\n\nVOICE SAMPLE (match its rhythm, word choice, and punctuation):\n"
+        + boundary.wrap("VOICE", voice_sample)
         if voice_sample
         else ""
     )
     return (
+        boundary.instruction + "\n\n"
         "Rewrite the TEXT below so it reads like a person wrote it, without changing "
         "what it says. Rules: cut staged run-ups, not-X-but-Y contrasts, unraised "
         "objections, sayings, inflated significance, chatbot residue, and decorative "
@@ -285,5 +290,5 @@ def build_rewrite_prompt(text: str, voice_sample: str | None = None) -> str:
         "the default connector. Never invent names, numbers, dates, quotes, or "
         "citations — if a sentence needs a missing detail, leave the sentence out. "
         "Output ONLY the rewritten text, no critique, no explanation."
-        f"{voice}\n\nTEXT:\n{text}"
+        f"{voice}\n\nTEXT:\n" + boundary.wrap("TEXT", text)
     )
