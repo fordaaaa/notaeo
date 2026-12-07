@@ -1,7 +1,5 @@
 # Windows study workspace
 
-Status: approved by independent OpenCode spec review, 2026-10-06.
-
 Bring the Windows native workspace up to the macOS study feature baseline:
 find course passages, organize material, explore a cited course map, and see
 clear activity feedback. Keep the installed WinForms interface and the useful
@@ -72,25 +70,12 @@ no-key flow. Existing macOS features and backend ranking remain the reference.
   natural/date sorting, motion samples and graph layout/scaled bounds.
 - Run targeted and full portable Windows tests, Release compilation and
   self-contained win-x64 publication using the existing .NET 10 SDK. Verify
-  the macOS build required by AGENTS.md. Backend changes, if actually needed,
+  the macOS build in [the contributor guide](../CONTRIBUTING.md). Backend changes, if actually needed,
   require the full backend suite; no changes solely to claim backend activity.
 - Independently review the spec before implementation and the final code
   before committing. Commit one logical feature at a time with conventional
-  single-line messages. Update the handoff with exact results and limitations.
+  single-line messages.
 - macOS can compile Windows targets and exercise portable logic. Actual
   WinForms accessibility/layout, Windows animation preference, real DPAPI and
   the Windows-packaged Python sidecar require Windows verification. Do not
   report those checks as performed from macOS.
-
-## Implementation ownership
-
-1. OpenCode contract worker: API/DTOs and meaningful transport regressions for
-   search and maps. Preserve existing API methods and session expiry behavior.
-2. Once contracts compile, independent OpenCode workers own the Search screen
-   with portable request state and the Mind map screen with portable layout.
-   They edit separate files; root owns test-project membership and MainForm.
-3. Root integrates navigation/cited reader, source ordering/preferences,
-   orb control and Settings. Review each worker result and intervene when
-   integration or native lifecycle behavior needs correction.
-4. Root runs broader checks, obtains independent code review, and creates
-   separate feature commits. No release, installer or publishing in this pass.

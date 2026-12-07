@@ -150,7 +150,7 @@ approval.
 | Data migration and rollback | N/A | This verification change proposes no application data migration. |
 | Existing migration recovery | FAIL | No fresh synthetic backup/restore or rollback drill was performed; do not infer migration safety from passing API tests. |
 | Notarization and public distribution | FAIL | The macOS app is ad-hoc signed; Developer ID, hardened runtime, notarization, and distribution packaging remain future release work. |
-| Verification feature SPEC and plan | PASS | Gate behavior and failure demonstrations exercised by the full suite; documentation/handoff reviewed. Maintainer-effort outcome metrics remain TBD, without a student-validation claim. |
+| Verification feature SPEC and plan | PASS | Gate behavior and failure demonstrations exercised by the full suite; verification documentation reviewed. Maintainer-effort outcome metrics remain TBD, without a student-validation claim. |
 | Scoped dependency security finding | PASS | Phase 2b resolves the reported critical trust-bundle finding; independent scoped code/security reviews approve. This is not a whole-app security sign-off. |
 
 The certifi maintainer describes the affected trust chain in the
@@ -160,16 +160,6 @@ The owner separately approved Phase 2b; the updated and rebuilt bundles remove
 the affected root. No successful attack or exposed credential was demonstrated,
 so no secret rotation is indicated by this finding alone.
 
-The final gate report is `/tmp/notaeo-phase2b-final-gate.log` (exit 0). It reports
-10 changed paths: nine intended files plus unrelated `.serena/project.yml`,
-which is excluded from our commits. Review copies of audit, coverage, and
-bundle evidence are in `backend/build/verification/phase2b-final-audit.json`,
-`phase2b-final-coverage.json`, and `phase2b-bundle-check.json` under that same
-directory. Initial failed evidence remains in `/tmp/notaeo-phase3-current-gate.log`
-and the corresponding `phase3-current-*` JSON files. Normal verifier run
-artifacts are ephemeral; these retained copies are evidence snapshots, not
-outputs that the verifier leaves behind. The separately approved certifi
-remediation is complete in `PLAN.md` Phase 2b. The local milestone is ready to
-commit after independent review; public application release remains **NO-GO**
-because the native runtime, Windows, migration-recovery and operational checks
-above remain unverified. No push or deployment was performed.
+The certifi update and local backend gate passed. Public application release
+remains **NO-GO** because native runtime, Windows, migration-recovery and
+operational checks remain unverified.

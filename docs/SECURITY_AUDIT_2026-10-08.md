@@ -1,9 +1,7 @@
 # Authentication audit — 2026-10-08
 
 Scope: repository source review and local regression tests against synthetic
-accounts and temporary SQLite databases. OpenCode reviewed the changes
-independently. This is not a penetration test of a live deployment or a
-certification that the app is secure. No production accounts or databases were
+accounts and temporary SQLite databases. The audit covers local source and tests. No production accounts or databases were
 inspected; no deployment or infrastructure settings were changed.
 
 ## Account login

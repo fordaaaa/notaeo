@@ -81,6 +81,9 @@ Run the ordered backend verification gate from `backend/` with
 for exit codes, coverage rules, failure examples and separate native release
 checks. A passing backend report does not establish app release readiness.
 
+See [Contributing](CONTRIBUTING.md) for repository conventions and
+[self-hosting](docs/DEPLOYMENT.md) for the Docker Compose setup.
+
 ## Desktop and mobile
 
 - **macOS (alpha):** SwiftUI interface calling the local FastAPI API

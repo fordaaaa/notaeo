@@ -3,8 +3,7 @@
 Planning only. No provider, account, key, model, hosted setting or allowance is
 changed by this iteration. Source search, reading, basic practice, revision and
 exports continue to work when AI is unavailable. Student usefulness and real
-inference quality are unvalidated; the OpenCode product rating is not evidence
-of either. Do not confuse coding workers with the app's managed AI service.
+inference quality still need evaluation.
 
 ## Existing foundation to reuse
 

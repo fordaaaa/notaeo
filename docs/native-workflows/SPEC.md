@@ -7,8 +7,7 @@ repeated approval prompt; the owner waived those earlier.
 
 Students importing course notes expect a duplicate warning to leave their source
 collection unchanged until they choose to save a copy. The current macOS paste
-flow immediately retries with force after a duplicate response. The coordinator
-and an independent OpenCode review confirmed the unconditional second request.
+flow immediately retries with force after a duplicate response.
 This is an observed correctness defect, not a reported production incident.
 
 The maintainer also lacks an automated check that the native Swift client can
@@ -47,7 +46,7 @@ account/data operations. No backend behavior change is assumed necessary.
 | --- | --- |
 | Duplicate warning respects the student's choice | Complete locally; 12 consent/state cases, 106 full native cases, signed build and independent approval |
 | Maintainer can reproduce the real native-client study workflow | Complete locally; packaged Swift/HTTP/SQLite workflow and four runner failure cases pass |
-| Reviewed commits, evidence and remaining GUI gaps saved | Local implementation reviewed; evidence in REVIEW.md and resume instructions in HANDOFF.md |
+| Reviewed commits, evidence and remaining GUI gaps saved | Local implementation reviewed; evidence in REVIEW.md |
 
 ## Open questions and risks
 

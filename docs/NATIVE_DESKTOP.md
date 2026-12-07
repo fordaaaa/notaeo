@@ -7,10 +7,8 @@ Mobile Settings/style work lives separately in `research-mobile`.
 
 The first migration delivered account login, notebooks, source import/reading,
 exam goals, selected revision sessions, written answers, self-ratings, saved
-history, and optional AI explanations. Settings belong to the platform app,
-including account and provider configuration. Later native slices added study
-workspace tools, mind maps and public-web discovery; see HANDOFF.md for current
-feature and verification status.
+history, and optional AI explanations. Native Settings show account and AI availability. The native apps also include
+study workspace tools, mind maps and public-web discovery.
 
 macOS also has native notebook search with source-type filters, optional
 related-term matching, result counts, pagination and cited-page opening in
@@ -39,5 +37,5 @@ Windows code and portable tests, but cannot verify native Windows controls
 or produce the Windows Python sidecar.
 
 No release, installer, signing identity, App Store submission, deployment or
-database migration is part of this change. See `HANDOFF.md` for completed
-checks and the remaining platform verification.
+database migration is part of this change. See [native workflow verification](native-workflows/REVIEW.md) for checks and
+remaining platform verification.

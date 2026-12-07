@@ -100,6 +100,3 @@ It does not automatically grade free-text responses, predict an exam score,
 prove whole-course coverage, or distribute a syllabus across future dates.
 Assignment/calendar integration, semantic retrieval, streaming answers, and
 live model-quality/student evaluation remain follow-up work.
-
-Implementation and review evidence are recorded in HANDOFF.md and
-[the quality review record](CODE_REVIEW_2026-10-05.md).

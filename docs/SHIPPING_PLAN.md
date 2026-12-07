@@ -35,7 +35,7 @@ created or imported.
 | Mobile unit tests | 189 passed, 33 files | Native interaction coverage remains limited |
 | Mobile `npm run test:backend` | 1 real API workflow passed | Disposable SQLite; in-memory mock SecureStore |
 | Mobile `npm run e2e` | 22 passed across iPhone WebKit and Pixel Chromium profiles | Browser harness, not iOS/Android native GUI |
-| iOS and Android Expo export | Both Hermes bundles exported | Not release binaries; current Xcode 26.3 is below the mobile handoff's documented native build requirement |
+| iOS and Android Expo export | Both Hermes bundles exported | Not release binaries; current Xcode 26.3 is below the documented mobile native build requirement |
 | Native macOS XCTest | 106 passed, zero failures/skips | State/transport tests, not full GUI automation |
 | Native iPhone launch | Expo Go 57 renders the current guest notebook screen on iPhone 17 Pro / iOS 26.3 | Launch/render only; native authenticated GUI, keyboard and SecureStore restart journeys remain unverified |
 | macOS packaged workflow and signed arm64 app build, baseline | Pass, including upload, read/search, revision, maps/export, ownership and revocation; cleanup passed | Ad-hoc signature, not notarisation or App Store readiness |
@@ -117,16 +117,3 @@ or machine-wide developer-directory change was made. Screenshot evidence is
 `/tmp/notaeo-shipping-iphone-20261030.png`. JS exports, launch checks and browser
 profiles still do not certify mobile release readiness. Windows was not rerun:
 the current shell has neither dotnet nor a Windows runtime.
-
-## Bridge execution
-
-All model calls in this continuation explicitly request `opencode/beam-free`
-with variant `max`; current catalog metadata confirms zero input/output/cache
-prices. The configured bridge timed out without events. Rebuilding `cline`
-passed; `node dist/index.js` starts and client configuration points there.
-A fresh instance of that same MCP bridge answered `BRIDGE_OK` when unrelated
-OpenCode MCP connections were disabled by an environment override for that
-process. Global settings were not edited; this is a successful isolation result,
-not proof of which connection caused the timeout. A subsequent investigation
-failed after tool activity with an upstream TLS error; review results must be
-reported separately and never assumed from a successful health check.

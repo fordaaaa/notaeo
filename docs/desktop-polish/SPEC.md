@@ -35,7 +35,7 @@ TBD — needs validation via owner trials with the rebuilt app.
 | Loading | Offline startup identity and truthful status; no fake progress or minimum delay | Native tests and build; reduced-motion static sample |
 | Sound | Soft brief cue, Settings preview and persistent mute; no automatic audio in tests | PCM/policy tests and explicit owner listening trial |
 | Identity | Original reproducible mark, legible at small icon sizes, reused at startup | Generated assets and visual inspection |
-| Functional review | Actual commands/results and provenance accompany provisional ratings | OpenCode test evidence and coordinator verification |
+| Functional review | Actual commands/results and provenance accompany provisional ratings | Recorded test commands and outcomes |
 | Usefulness/preference | TBD — needs validation via owner course-material trial | No model rating presented as student validation |
 
 ## Scope

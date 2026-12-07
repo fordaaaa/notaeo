@@ -1,7 +1,5 @@
 # Native web discovery
 
-Spec approved by independent OpenCode review, 2026-10-07.
-
 Build Notaeo's own public-web research experience: query external indexes,
 apply transparent filters and deterministic ranking, then import useful material
 into an authenticated notebook. This is metasearch plus Notaeo ranking; a
@@ -87,9 +85,8 @@ query text, but structured domain must be validated before building a link.
 No automatic browser opens, tokens or provider credentials in links.
 
 Mac tests/build run here. Portable Windows tests/Release/cross-publish run on
-macOS using `/private/tmp/notaeo-dotnet-sdk/dotnet`. Final independent approval
-and green checks gate commits; physical Windows UI/DPAPI/packaged-sidecar checks
-are documented manual limitations, not claimed passing runtime checks.
+macOS with the .NET SDK. Windows UI, DPAPI and packaged sidecar checks
+require Windows.
 
 ## Native macOS and Windows
 
@@ -116,17 +113,8 @@ screen-reader names use native controls. macOS style/motion match existing app;
 Windows obeys existing app/OS reduced motion control. Native runtime limitations
 remain honestly documented.
 
-## Delivery and ownership
+## Verification
 
-OpenCode independently reviews this spec first. Backend worker owns new
-core/webdiscovery.py, core/models.py additions, api/web.py addition and backend
-tests. Separate macOS worker owns new discovery DTO/service/controller/view/API
-tests and additive APIClient/Models changes; separate Windows worker owns new
-DTO/API/controller/panel/tests and additive ApiClient/Models changes. Root owns
-project file membership, MainView/MainForm wiring, source-opening integration,
-docs and full verification. Workers never commit. Meaningful tests red first,
-targeted green then full required checks. Root independently reviews final code,
-fixes blockers, then conventional single-line commits per logical feature.
 Run backend full pytest, macOS native tests and signed build, Windows portable
 suite/Release/publish. No frontend edits, migrations, paid infrastructure or
 private research-server changes. Windows runtime requires later Windows checks.

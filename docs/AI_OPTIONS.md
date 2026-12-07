@@ -19,10 +19,8 @@ service credentials belong to the private server. Public clients receive only
 authenticated `/api/ai/status` metadata: `enabled` and an optional model name.
 The compatibility hosted-status route is retained. Neither exposes credentials.
 
-The private server's existing OpenCode bridge remains the optional engine.
-No new paid integration, account registration, model download or inference is
-activated by this change. Its existing enable flag is off by default. Provider
-free offers can change; a $0 budget does not create a guaranteed AI allowance.
+The operator-managed service is off by default. Provider free offers can
+change, so a $0 budget does not create a guaranteed AI allowance.
 Usage accounting and free hosted quotas still need implementation in the
 private server before they can be advertised.
 

@@ -1,7 +1,7 @@
 # Native workflow review — 2026-10-22
 
 Local milestone complete; not a production-release approval. Requirements and
-scope are in SPEC.md and PLAN.md. No student usability trial was conducted.
+scope are in [the workflow spec](SPEC.md). No student usability trial was conducted.
 
 ## Defect and implementation
 
@@ -27,7 +27,7 @@ Swift check uses ephemeral HTTP sessions, in-memory credentials and temporary
 preferences. Test feedback stays silent. Cleanup stops only owned children before
 removing scratch data; inability to stop one fails and retains its data.
 
-## Red, green and independent review
+## Regression checks
 
 | Check | Actual result / local evidence |
 | --- | --- |
@@ -36,36 +36,18 @@ removing scratch data; inability to stop one fails and retains its data.
 | Consent controller coverage | 82/83 executable lines, 98.80%; `/tmp/notaeo-paste-coverage.json` |
 | Signed app build after consent fix | PASS; `/tmp/notaeo-paste-build.log` |
 | Packaged fixture RED | Missing preparation fails; `/tmp/notaeo-packaged-workflow-red.log` |
-| Initial interruption regression | Failed: a synthetic child survived wrapper termination; coordinator-preserved observation in `/tmp/notaeo-packaged-workflow-interrupt-red.log` |
+| Initial interruption regression | Failed: a synthetic child survived wrapper termination; `/tmp/notaeo-packaged-workflow-interrupt-red.log` |
 | Final canonical build + workflow | Exit 0; signed arm64 sidecar/Release app, workflow and cleanup PASS; `/tmp/notaeo-packaged-workflow-canonical.log` |
 | Final supervisor fault checks | Four scenarios pass: missing executable, exit before readiness, invalid readiness URL, interrupted startup; `/tmp/notaeo-packaged-workflow-negative.log` |
-| Independent OpenCode execution | Packaged workflow exit 0; 12/12 consent tests pass; `/tmp/notaeo-opencode-{packaged,paste}-retest.log` |
 | New Python driver | Ruff all checks pass; Pyright 0 errors/0 warnings |
 | Shell syntax / whitespace | `sh -n scripts/test_macos_workflows.sh` and `git diff --check` pass |
 | Scoped secret/TODO scan | No credential or TODO finding; sole URL match is the synthetic invalid loopback fixture |
 
-The first lifecycle design passed a static review but failed the coordinator's
-interruption test. Its verified synthetic sleep process was stopped and its
+The first lifecycle design passed a static review but failed the interruption
+test. Its verified synthetic sleep process was stopped and its
 identified scratch directory removed. The implementation was redesigned so the
 shell directly owns both children. The final four fault cases passed after that
 redesign; the initial static approval is not used as approval of the final code.
-
-Free bridge model `opencode/glm-5.3-flash-free`, `xhigh`, was explicitly selected
-after checking the actual CLI catalog and zero prices. The bridge's static
-free-only list is insufficient for CLI health. No paid/native worker fallback.
-One broad coding worker timed out after 360 seconds with no edits; the coordinator
-implemented and used bounded independent reviews/retests instead.
-
-| Independent session | Result |
-| --- | --- |
-| `ses_e9aceb00dffehE1LtuCByG3UAT` | Consent controller/tests and UI diff: APPROVE, zero findings |
-| `ses_e9abcd1faffeLeYQDCd9c9NhLO` | Final shell supervisor, Swift workflow and fault driver: APPROVE, zero confirmed findings |
-| `ses_e9ab9349cffeQHT2siFks0Ovaz` | Actually reran packaged workflow and 12 native tests, both exit 0 |
-
-Final implementation review counts: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0;
-verdict APPROVE for this bounded change. The review noted the 64 KB startup-log
-read limit as a possible false-failure under pathological log spam, not an app
-security defect. It made no GUI, listening or personal-use claim.
 
 ## Repeat and try manually
 
@@ -105,6 +87,3 @@ in-flight request. Then complete a basic revision session and export a notebook.
   server code, website or dependencies were changed.
 - Local `/tmp` logs are disposable evidence. Committed tests and run commands
   provide reproducibility; the ad-hoc-signed app is not notarized.
-
-Brig's `research-native-macos` source index was refreshed: 26 native source files
-(2 indexed, 24 unchanged). The unrelated `.serena/project.yml` edit is preserved.

@@ -138,11 +138,8 @@ automatic paper generation or private model-reasoning display is introduced.
 
 The owner's repeated bare-bones assessment is direct product feedback. The
 navigation and missing client connections above were inspected in the repos.
-Independent OpenCode critique agreed on the disconnected workspace problem.
-Its claim that nearly everything already exists was rejected: paper writing,
-bibliographic metadata, notification delivery and stronger study interactions
-remain substantial work. It also suggested overdue data from endpoints that
-currently exclude it; do not implement that assumption.
+Paper writing, bibliographic metadata, notification delivery and stronger study
+interactions remain open. Existing endpoints exclude some overdue work.
 
 Initial segment: students managing several courses with both exams and written
 assignments; education level and device mix are TBD — needs validation via owner
@@ -156,8 +153,7 @@ Dates near midnight and a missed deadline remain understandable on both clients.
 
 Outcome metrics: time to a first useful study/work session, unaided completion
 of the essay-and-exam scenario, and return use of Today. Targets are **TBD —
-needs validation via timed owner trials and student observation**. Do not add
-telemetry or claim that an agent's usefulness rating proves student adoption.
+needs validation via timed owner trials and student observation**.
 
 Open decisions that can change scope: direct class/material grouping; date-only
 versus timed assignments and user time zone; paper export/citation style priorities;

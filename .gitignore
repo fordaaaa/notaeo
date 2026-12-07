@@ -31,16 +31,13 @@ data/
 .idea/
 .vscode/
 
-# panoply plugin install (per-user; re-created by `npx panoply init`)
+# local tooling
 .claude/
 .mcp.json
 .panoply/
 
-# codex local config (yolo/auto-approve) — do not commit
 .codex/
 
-# playwright e2e artifacts
-
-# local Brig code indexes
+.serena/
 /index/
 /.zcode/plans

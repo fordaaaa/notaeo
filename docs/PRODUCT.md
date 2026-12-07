@@ -1,8 +1,7 @@
 # Product direction (locked)
 
 Single source of truth for the product boundary, AI modes, platforms, and
-hosted-launch legal needs. README, AGENTS.md, and HANDOFF.md summarize this;
-if they disagree, this file wins and the disagreement is a bug.
+hosted-launch legal needs.
 
 ## What `research` is
 
@@ -47,7 +46,7 @@ The product helps students organise course material and revise without relying
 on AI. Source links and recorded practice make recommendations assessable.
 Reading, basic planning, scheduled review and exports work without AI;
 accounts, ownership, and the hosted boundary below remain required. The first
-exam-coach loop is implemented in the current working tree: save a notebook
+exam-coach loop is implemented: save a notebook
 exam goal and time budget, choose/reorder a source-linked revision session,
 record written answers and self-ratings, then revisit missed topics in the
 next session. AI practice and explanations are optional and fall back to
@@ -72,8 +71,7 @@ workspace milestone above now leads product delivery:
 Evidence capture and cited essay writing remain useful later workflows. Class
 management and calendars support exam preparation. External connections and
 notifications require explicit consent and should not become a requirement
-for local study. Proposed copy, demo, and acceptance criteria:
-[Notaeo exam-coach draft](NOTAEO_DIRECTION_DRAFT.md).
+for local study. See the [exam coach documentation](EXAM_COACH.md) for the current workflow.
 
 ## Web research and selected-site indexing
 
@@ -172,9 +170,3 @@ as drafting definitive legal claims:
 - Data retention, export, and deletion commitments
 - Copyright / takedown handling
 - Student and minor-data treatment
-
-## Coding-worker policy
-
-Every future coding worker must: write a meaningful failing test first,
-implement, run targeted tests, run the repo-required broader checks, report
-exact evidence, and commit only after reviewer approval. See AGENTS.md.

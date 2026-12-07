@@ -1,7 +1,5 @@
 # Selected educational-site index
 
-Spec approved by independent OpenCode review, 2026-10-07.
-
 Owner addition, 2026-10-07: also maintain our own index of selected educational
 sites. Extend native Discover with Indexed sites search, and provide a Site index
 screen to add starting URLs, explicitly refresh, show page counts/last-indexed
@@ -116,6 +114,6 @@ revision, robots deny / delay / error, scope/SSRF/redirect, byte / time / page /
 preserve old data on failure. Core crawl uses injectable fake transport/clock for
 meaningful deterministic tests (no public website required). Backend full pytest,
 macOS tests / signed build, Windows portable tests / Release / publish, independent
-OpenCode code approval before separate conventional feature commits. Existing
+code review before separate conventional feature commits. Existing
 legacy web routes and notebooks unaffected. Update PRODUCT schema boundary for
 new explicit local crawling; no private research-server work.

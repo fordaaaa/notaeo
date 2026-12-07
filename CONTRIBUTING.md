@@ -1,37 +1,4 @@
-# AGENTS.md
-
-Guide for AI agents (and humans) working in this repo.
-
-## OpenCode bridge startup gate
-
-Before any code work, list the available MCP tools and confirm that the
-`opencode-bridge` server exposes `ask_opencode`, `list_opencode_models`, and
-`zen_chat`. Run `list_opencode_models` with `freeOnly=true` for free-model hints,
-then with `freeOnly=false` and `contains="opencode/"` to verify that the
-`opencode` CLI works. The bridge's free-only list is a static catalog and can
-contain retired models; it is not a CLI health check.
-
-For work that benefits from delegation, always prefer the bridge's
-`ask_opencode` tool over native subagents. Unless a task says otherwise, use
-`opencode/beam-free` at `max` effort (owner update, 2026-10-30), after confirming it exists in
-the actual CLI catalog and has zero input/output/cache prices. The former
-Muse Spark default was retired (verified 2026-10-22). If a model is retired,
-check the current catalog and explicitly name an available zero-cost bridge
-model before using it. Always pass model and variant explicitly; do not inherit
-the bridge server's potentially stale defaults. No paid fallback. Never silently substitute native
-subagents when the bridge is unavailable.
-
-If any required bridge tool is missing or the CLI check fails, stop before
-code work and report:
-
-- the MCP servers that are visible;
-- the bridge's exact error; and
-- this recovery procedure: run `npm run build` in
-  `/Users/user/Documents/GitHub/cline`, verify that `node dist/index.js` and
-  `opencode models` work, confirm the client MCP configuration points to
-  `/Users/user/Documents/GitHub/cline/dist/index.js`, then restart the client.
-
-Wait for the user before attempting a workaround.
+# Contributing
 
 ## What this is
 
@@ -62,7 +29,7 @@ Non-negotiables:
 - **No local LLMs** — Ollama etc. intentionally excluded by owner decision.
 - **No-AI mode is first-class** — every feature must remain useful when no
   AI service is available. Auth is required; AI is not.
-- **License: MIT** — keep it open source (matches fordaaaa/panoply).
+- **License: MIT** — keep it open source.
 - **Private hosted boundary** — the private `fordaaaa/research-server` owns
   hosted operations (cloud accounts, managed storage/sync,
   subscriptions/entitlements, hosted AI credits/routing, rate
@@ -110,7 +77,7 @@ backend/
 │   ├── ai.py           # optional managed AI status + chat; never required
 │   ├── study.py        # flashcards, study guide, mind map (+ exports)
 │   ├── outlines.py     # deep-research outlines (draft/deep/report)
-│   └── ...             # research, skills, humanize, demo (see HANDOFF.md)
+│   └── ...             # research, skills, humanize, demo
 ├── core/               # pure logic, no framework imports
 │   ├── models.py       # pydantic models (single source of truth for shapes)
 │   ├── parsers.py      # pdf/docx/txt/md bytes → Page[]
@@ -170,7 +137,7 @@ access is 404. The old single-user JSON layout is gone — see
 ## Conventions
 
 - **Commits:** conventional prefixes (`feat:`, `fix:`, `chore:`, `docs:`), **single line, no body, no Co-Authored-By**. One logical change per commit.
-- **Coding-worker policy (locked):** write a meaningful failing test first, implement, run targeted tests, run the repo-required broader checks, report exact evidence — and commit only after reviewer approval. Docs-only changes still run `git diff --check` plus consistency greps, never the code test suite solely for prose.
+- **Verification:** write a meaningful failing test first, implement, run targeted tests, run the repo-required broader checks, report exact evidence — and commit only after reviewer approval. Docs-only changes still run `git diff --check` plus consistency greps, never the code test suite solely for prose.
 - Backend: type hints everywhere, pydantic models in `core/models.py`, docstrings only where non-obvious.
 - Tests live in `backend/tests/`; API tests use `fastapi.testclient` + temp data dir.
 - Verify before committing: `uv run pytest` for backend changes (MUST be green).
@@ -179,8 +146,3 @@ access is 404. The old single-user JSON layout is gone — see
 - Verify native changes with `sh scripts/build_macos_app.sh`; it checks the
   arm64 sidecar and app signature. Use the Xcode path in that script instead of
   changing the machine-wide developer directory.
-- Do not commit until the working tree is green. If a change is in-progress and red, say so in HANDOFF.md rather than committing a broken tree.
-
-## Current status
-
-See `HANDOFF.md` for the live state, locked decisions, and next milestone.
